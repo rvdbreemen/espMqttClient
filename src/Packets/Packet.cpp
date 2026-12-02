@@ -259,7 +259,7 @@ Packet::Packet(espMqttClientTypes::Error& error, MQTTPacketType type, uint16_t p
 , _payloadStartIndex(0)
 , _payloadEndIndex(0)
 , _getPayload(nullptr) {
-  if (!_allocate(2, true)) {
+  if (!_allocate(2, !EMC_CONTROL_PACKETS_BYPASS_MEMCHECK)) {  // PUBACK/PUBREC/PUBREL/PUBCOMP
     error = espMqttClientTypes::Error::OUT_OF_MEMORY;
     return;
   }
@@ -298,7 +298,7 @@ Packet::Packet(espMqttClientTypes::Error& error, MQTTPacketType type)
 , _payloadStartIndex(0)
 , _payloadEndIndex(0)
 , _getPayload(nullptr) {
-  if (!_allocate(0, true)) {
+  if (!_allocate(0, !EMC_CONTROL_PACKETS_BYPASS_MEMCHECK)) {  // PINGREQ/DISCONNECT/PINGRESP-style, no payload
     error = espMqttClientTypes::Error::OUT_OF_MEMORY;
     return;
   }
@@ -373,7 +373,7 @@ void Packet::_createSubscribe(espMqttClientTypes::Error& error,
   size_t remainingLength = 2 + payload;  // packetId + payload
 
   // allocate memory
-  if (!_allocate(remainingLength, true)) {
+  if (!_allocate(remainingLength, !EMC_CONTROL_PACKETS_BYPASS_MEMCHECK)) {  // SUBSCRIBE
     error = espMqttClientTypes::Error::OUT_OF_MEMORY;
     return;
   }

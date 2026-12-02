@@ -32,6 +32,13 @@ the LICENSE file.
 #define EMC_MIN_FREE_MEMORY 16384
 #endif
 
+// 1 = PINGREQ, SUBSCRIBE and the packet-id acks (PUBACK, PUBREC, PUBREL, PUBCOMP) skip the EMC_MIN_FREE_MEMORY check and
+// are refused only when malloc itself fails. PUBLISH keeps the check. These packets are a few bytes; refusing them while the
+// largest free block is below EMC_MIN_FREE_MEMORY stops the keepalive and every subscription. 0 = upstream behaviour.
+#ifndef EMC_CONTROL_PACKETS_BYPASS_MEMCHECK
+#define EMC_CONTROL_PACKETS_BYPASS_MEMCHECK 0
+#endif
+
 // TCP connect timeout of the sync transport (ESP32) in ms.
 // The default keeps the framework's NetworkClient default (3000 ms);
 // an application can set a shorter value with a build flag, so an unreachable broker cannot stall the loop.
